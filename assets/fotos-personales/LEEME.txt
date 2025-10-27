@@ -1,0 +1,22 @@
+# 📸 FOTOS DE EJEMPLO
+
+Esta carpeta está lista para tus fotos personales.
+
+## 🎯 Para empezar:
+
+1. **Coloca aquí tus fotos** con nombres como:
+   - foto1.jpg
+   - foto2.jpg
+   - foto3.jpg
+   - foto4.jpg
+   - foto5.jpg
+   - foto6.jpg
+
+2. **Edita el archivo index.html** y cambia las rutas en las líneas:
+   - `const leftImages = [...]`
+   - `const rightImages = [...]`
+
+3. **¡Disfruta viendo tus fotos** con efectos neon súper cool!
+
+## 💡 Tip:
+Las fotos se ven mejor si son cuadradas o casi cuadradas, y no muy grandes (máximo 500x500 píxeles).

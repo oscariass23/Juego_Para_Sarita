@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, orientation=landscape">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="screen-orientation" content="landscape">
+    <title>Hello Kitty Runner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos optimizados */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+            font-family: 'Comic Neue', cursive;
+            background: #87CEEB;
+        }
+        
+        /* Pantalla de inicio con estilo NEON */
+        #startScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a0a, #1a0a2e, #16213e, #0f3460);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+            overflow: hidden;
+        }
+        
+        /* Efectos de partículas de fondo - Suavizado */
+        #startScreen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(255, 182, 193, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(173, 216, 230, 0.08) 0%, transparent 50%);
+            animation: softPulse 10s ease-in-out infinite alternate;
+            will-change: opacity;
+        }
+        
+        @keyframes softPulse {
+            0% { opacity: 0.1; }
+            100% { opacity: 0.2; }
+        }
+        
+        .start-content {
+            background: linear-gradient(145deg, rgba(255, 182, 193, 0.15), rgba(173, 216, 230, 0.2));
+            padding: 40px 50px;
+            border-radius: 30px;
+            text-align: center;
+            border: 2px solid rgba(255, 182, 193, 0.3);
+            background-clip: padding-box;
+            position: relative;
+            max-width: 90%;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+            backdrop-filter: blur(5px);
+            box-shadow: 
+                0 0 10px rgba(255, 182, 193, 0.2),
+                0 0 20px rgba(173, 216, 230, 0.15);
+            animation: softGlow 8s ease-in-out infinite alternate;
+            will-change: box-shadow;
+            z-index: 20;
+        }
+        
+        .start-content::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, rgba(255, 182, 193, 0.4), rgba(173, 216, 230, 0.4), rgba(255, 182, 193, 0.4));
+            border-radius: 32px;
+            z-index: -1;
+            animation: softBorder 6s linear infinite;
+            will-change: background-position;
+        }
+        
+        @keyframes softBorder {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+        
+        @keyframes softGlow {
+            0% { 
+                box-shadow: 
+                    0 0 10px rgba(255, 182, 193, 0.2),
+                    0 0 20px rgba(173, 216, 230, 0.15);
+            }
+            100% { 
+                box-shadow: 
+                    0 0 15px rgba(255, 182, 193, 0.3),
+                    0 0 25px rgba(173, 216, 230, 0.2);
+            }
+        }
+        
+        h1 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 2.2em;
+            font-weight: bold;
+            text-shadow: 
+                0 0 5px rgba(255, 182, 193, 0.6),
+                0 0 10px rgba(255, 182, 193, 0.4);
+            animation: softText 5s ease-in-out infinite alternate;
+            letter-spacing: 2px;
+            will-change: text-shadow;
+        }
+        
+        @keyframes softText {
+            0% { 
+                text-shadow: 
+                    0 0 5px rgba(255, 182, 193, 0.6),
+                    0 0 10px rgba(255, 182, 193, 0.4);
+            }
+            100% { 
+                text-shadow: 
+                    0 0 8px rgba(173, 216, 230, 0.7),
+                    0 0 12px rgba(173, 216, 230, 0.5);
+            }
+        }
+        
+        #startButton, #restartButton {
+            background: linear-gradient(45deg, rgba(255, 182, 193, 0.8), rgba(173, 216, 230, 0.8));
+            background-size: 200% 200%;
+            color: #333;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 25px;
+            font-family: 'Comic Neue', cursive;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 0 3px rgba(255, 255, 255, 0.5);
+            animation: softButton 8s ease-in-out infinite;
+            box-shadow: 
+                0 0 8px rgba(255, 182, 193, 0.4),
+                0 0 15px rgba(173, 216, 230, 0.3);
+            will-change: background-position, box-shadow;
+        }
+        
+        @keyframes softButton {
+            0% { 
+                background-position: 0% 50%;
+                box-shadow: 
+                    0 0 8px rgba(255, 182, 193, 0.4),
+                    0 0 15px rgba(173, 216, 230, 0.3);
+            }
+            100% { 
+                background-position: 100% 50%;
+                box-shadow: 
+                    0 0 12px rgba(255, 182, 193, 0.6),
+                    0 0 20px rgba(173, 216, 230, 0.4);
+            }
+        }
+        
+        #startButton:hover, #restartButton:hover {
+            transform: scale(1.05);
+            box-shadow: 
+                0 0 15px rgba(255, 182, 193, 0.7),
+                0 0 25px rgba(173, 216, 230, 0.5);
+        }
+        
+        #startButton:active, #restartButton:active {
+            transform: scale(0.95);
+            box-shadow: 
+                0 0 5px rgba(255, 182, 193, 0.4),
+                0 0 10px rgba(173, 216, 230, 0.3);
+        }
+
+        /* Pantalla de Game Over con estilo suavizado */
+        #gameOverScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2c1810, #3d2817, #4a2c1a, #5a3420);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            overflow: hidden;
+        }
+        
+        #gameOverScreen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(255, 100, 100, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 150, 100, 0.1) 0%, transparent 50%);
+            animation: softPulse 5s ease-in-out infinite alternate;
+        }
+        
+        .game-over-content {
+            background: linear-gradient(145deg, rgba(255, 100, 100, 0.15), rgba(255, 150, 100, 0.2));
+            padding: 40px 50px;
+            border-radius: 30px;
+            text-align: center;
+            border: 2px solid rgba(255, 100, 100, 0.3);
+            background-clip: padding-box;
+            position: relative;
+            max-width: 90%;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+            backdrop-filter: blur(8px);
+            box-shadow: 
+                0 0 15px rgba(255, 100, 100, 0.3),
+                0 0 30px rgba(255, 150, 100, 0.2);
+            animation: softGlowRed 5s ease-in-out infinite alternate;
+        }
+        
+        .game-over-content::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff0000, #ff6600, #ffaa00, #ff0000);
+            border-radius: 32px;
+            z-index: -1;
+            animation: neonBorderRed 2s linear infinite;
+        }
+        
+        @keyframes neonBorderRed {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes softGlowRed {
+            0% { 
+                box-shadow: 
+                    0 0 15px rgba(255, 100, 100, 0.3),
+                    0 0 30px rgba(255, 150, 100, 0.2);
+            }
+            100% { 
+                box-shadow: 
+                    0 0 20px rgba(255, 100, 100, 0.4),
+                    0 0 40px rgba(255, 150, 100, 0.3);
+            }
+        }
+        
+        .game-over-content h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 2em;
+            font-weight: bold;
+            text-shadow: 
+                0 0 5px rgba(255, 100, 100, 0.6),
+                0 0 10px rgba(255, 100, 100, 0.4);
+            animation: softTextRed 4s ease-in-out infinite alternate;
+            letter-spacing: 2px;
+        }
+        
+        @keyframes softTextRed {
+            0% { 
+                text-shadow: 
+                    0 0 5px rgba(255, 100, 100, 0.6),
+                    0 0 10px rgba(255, 100, 100, 0.4);
+            }
+            100% { 
+                text-shadow: 
+                    0 0 8px rgba(255, 150, 100, 0.7),
+                    0 0 12px rgba(255, 150, 100, 0.5);
+            }
+        }
+        
+        .game-over-content p {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: rgba(173, 216, 230, 0.9);
+            text-shadow: 0 0 5px rgba(173, 216, 230, 0.6), 0 0 10px rgba(173, 216, 230, 0.4);
+        }
+
+        /* Juego */
+        .game-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #87CEEB, #98D8E8);
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+        }
+        
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to top, #000000, #0000001b);
+            z-index: 2;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+        }
+        
+        .clouds {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('assets/fondo3.png') repeat-x;
+            background-size: auto 100%;
+            animation: cloudMove 100s linear infinite;
+            z-index: 1;
+            will-change: transform;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+        }
+        
+        @keyframes cloudMove {
+            from { background-position: 0 0; }
+            to { background-position: -2000px 0; }
+        }
+        
+        #dino {
+            position: absolute;
+            width: 90px;
+            height: 100px;
+            bottom: 90px;
+            left: 80px;
+            background-image: url('assets/kitty-walk-sprites.gif');
+            background-size: contain;
+            background-repeat: no-repeat;
+            filter: drop-shadow(0px 5px 10px rgba(255, 182, 193, 0.6));
+            animation: bounce 0.3s ease infinite alternate;
+            z-index: 10;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-3px); }
+        }
+        
+        .obstacle {
+            position: absolute;
+            z-index: 5;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: bottom;
+            will-change: transform;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+        }
+        
+        .obstacle.tree {
+            width: 180px;
+            height: 210px;
+            background-image: url('assets/tree.png');
+            bottom: 100px;
+        }
+        
+        .obstacle.strawberry {
+            width: 50px;
+            height: 50px;
+            background-image: url('assets/strawberries.png');
+            bottom: 130px;
+        }
+        
+        .obstacle.heart {
+            width: 40px;
+            height: 40px;
+            background-image: url('assets/corazon.gif');
+            bottom: 150px;
+            z-index: 6;
+            animation: float 2s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0); }
+        }
+
+        /* Estilos para las nubes - Versión optimizada */
+        .cloud {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            filter: blur(5px);
+            opacity: 0.8;
+            z-index: 2;
+            pointer-events: none;
+            will-change: transform, opacity;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+        }
+
+        /* Contenedor del juego */
+        #gameContainer {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+        }
+
+        /* Capa para las nubes (mejora el rendimiento) */
+        #cloudsLayer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+        
+        #score {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            color: rgba(173, 216, 230, 0.9);
+            font-weight: bold;
+            text-shadow: 
+                0 0 5px rgba(173, 216, 230, 0.6),
+                0 0 10px rgba(173, 216, 230, 0.4);
+            z-index: 100;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+            animation: softScore 4s ease-in-out infinite alternate;
+            will-change: text-shadow;
+        }
+        
+        @keyframes softScore {
+            0% { 
+                text-shadow: 
+                    0 0 5px rgba(173, 216, 230, 0.6),
+                    0 0 10px rgba(173, 216, 230, 0.4);
+            }
+            100% { 
+                text-shadow: 
+                    0 0 8px rgba(255, 182, 193, 0.7),
+                    0 0 12px rgba(255, 182, 193, 0.5);
+            }
+        }
+        
+        #hearts {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 24px;
+            color: rgba(255, 182, 193, 0.9);
+            font-weight: bold;
+            text-shadow: 
+                0 0 5px rgba(255, 182, 193, 0.6),
+                0 0 10px rgba(255, 182, 193, 0.4);
+            z-index: 100;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+            animation: softHearts 4s ease-in-out infinite alternate;
+            will-change: text-shadow;
+        }
+        
+        @keyframes softHearts {
+            0% { 
+                text-shadow: 
+                    0 0 5px rgba(255, 182, 193, 0.6),
+                    0 0 10px rgba(255, 182, 193, 0.4);
+            }
+            100% { 
+                text-shadow: 
+                    0 0 8px rgba(255, 215, 0, 0.7),
+                    0 0 12px rgba(255, 215, 0, 0.5);
+            }
+        }
+        
+        /* Control de música con estilo suavizado */
+        #musicControl {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, rgba(255, 182, 193, 0.8), rgba(173, 216, 230, 0.8));
+            background-size: 200% 200%;
+            color: #333;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 
+                0 0 10px rgba(255, 182, 193, 0.4),
+                0 0 20px rgba(173, 216, 230, 0.3);
+            animation: softMusicButton 6s ease-in-out infinite;
+            font-weight: bold;
+            text-shadow: 0 0 3px rgba(255, 255, 255, 0.5);
+            will-change: background-position, box-shadow;
+        }
+        
+        @keyframes softMusicButton {
+            0% { 
+                background-position: 0% 50%;
+                box-shadow: 
+                    0 0 10px rgba(255, 182, 193, 0.4),
+                    0 0 20px rgba(173, 216, 230, 0.3);
+            }
+            100% { 
+                background-position: 100% 50%;
+                box-shadow: 
+                    0 0 15px rgba(255, 182, 193, 0.6),
+                    0 0 25px rgba(173, 216, 230, 0.4);
+            }
+        }
+        
+        #musicControl:hover {
+            transform: scale(1.1);
+            box-shadow: 
+                0 0 15px rgba(255, 182, 193, 0.7),
+                0 0 25px rgba(173, 216, 230, 0.5);
+        }
+        
+        /* Ajustes para móviles */
+        @media (max-width: 768px) {
+            #dino {
+                width: 70px;
+                height: 90px;
+            }
+            
+            .obstacle.tree {
+               width: 180px;
+               height: 210px;
+                bottom: 100px;
+            }
+            
+            .obstacle.strawberry {
+                width: 70px;
+                height: 70px;
+                bottom: 90px;
+            }
+            
+            .obstacle.heart {
+                width: 35px;
+                height: 35px;
+                bottom: 140px;
+            }
+            
+            #score, #hearts {
+                font-size: 20px;
+                top: 15px;
+            }
+            
+            #hearts {
+                left: 15px;
+            }
+            
+            #score {
+                right: 15px;
+            }
+            
+            .start-content, .game-over-content {
+                padding: 20px 25px;
+                max-width: 90%;
+            }
+            
+            h1, .game-over-content h2 {
+                font-size: 1.6em;
+            }
+            
+            #startButton, #restartButton {
+                padding: 10px 25px;
+                font-size: 1em;
+            }
+            
+            #musicControl {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+        
+        .presentacion {
+            text-align: center;
+            background: rgba(255, 182, 193, 0);
+            border: 3px solid #ff0026;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0);
+            width: fit-content;
+            margin: 40px auto;
+            padding: 20px 40px;
+            font-family: 'Comic Neue', cursive;
+        }
+
+        .presentacion h1 {
+            font-size: 45px;
+            color: #ff0080;
+            margin: 0;
+            text-shadow: 2px 2px 8px #fff;
+        }
+
+        .presentacion p {
+            font-size: 22px;
+            color: #c800ff;
+            margin: 10px 0 0 0;
+        }
+        
+        /* Indicador de salto */
+        .jump-indicator {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 20, 147, 0.8);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Efecto de partículas para corazones recolectados */
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FF1493;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 20;
+            opacity: 0.8;
+        }
+        
+        /* Áreas de imágenes con efectos NEON optimizados */
+        .image-area {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            box-shadow: 
+                0 0 15px rgba(255, 0, 255, 0.4),
+                0 0 30px rgba(0, 255, 255, 0.3);
+            animation: neonImageGlow 4s ease-in-out infinite alternate;
+            z-index: 15;
+            will-change: box-shadow;
+        }
+        
+        .image-area::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff00ff, #00ffff, #ff00ff);
+            border-radius: 22px;
+            z-index: -1;
+            animation: neonImageBorder 3s linear infinite;
+            will-change: background-position;
+        }
+        
+        @keyframes neonImageBorder {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+        
+        @keyframes neonImageGlow {
+            0% { 
+                box-shadow: 
+                    0 0 15px rgba(255, 0, 255, 0.4),
+                    0 0 30px rgba(0, 255, 255, 0.3);
+            }
+            100% { 
+                box-shadow: 
+                    0 0 20px rgba(255, 0, 255, 0.6),
+                    0 0 40px rgba(0, 255, 255, 0.4);
+            }
+        }
+        
+        .image-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 1s ease-in-out;
+            border-radius: 17px;
+        }
+        
+        .image-area img.fade-out {
+            opacity: 0;
+        }
+        
+        .image-area img.fade-in {
+            opacity: 1;
+        }
+        
+        /* Posicionamiento de las áreas de imágenes */
+        .image-area.left {
+            top: 60%;
+            left: 15%;
+            transform: translateY(-50%);
+            z-index: 5;
+        }
+        
+        .image-area.right {
+            top: 60%;
+            right: 15%;
+            transform: translateY(-50%);
+            z-index: 5;
+        }
+        
+        /* Orientación horizontal forzada para móviles */
+        @media screen and (max-width: 768px) and (orientation: portrait) {
+            html, body {
+                transform: rotate(90deg);
+                transform-origin: center center;
+                width: 100vh;
+                height: 100vw;
+                overflow: hidden;
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                margin-left: -50vh;
+                margin-top: -50vw;
+            }
+            
+            #startScreen, #gameContainer, #gameOverScreen {
+                width: 100vh;
+                height: 100vw;
+            }
+        }
+        
+        /* Ajustes para móviles */
+        @media (max-width: 768px) {
+            .image-area {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .image-area.left {
+                top: 65%;
+                left: 8%;
+            }
+            
+            .image-area.right {
+                top: 65%;
+                right: 8%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Pantalla de inicio -->
+    <div id="startScreen">
+        <!-- Áreas de imágenes con efectos neon -->
+        <div class="image-area left" id="leftImageArea">
+            <img src="assets/fotos-personales/foto1.jpg" alt="Foto personal" class="fade-in">
+        </div>
+        
+        <div class="image-area right" id="rightImageArea">
+            <img src="assets/fotos-personales/foto5.jpg" alt="Foto personal" class="fade-in">
+        </div>
+        
+        <div class="presentacion">
+            <h1>🎀★ 𝓗𝓮𝓵𝓵𝓸 𝓚𝓲𝓽𝓽𝔂 ★ 🎀</h1>
+            <p style="color: #00ffff; font-size: 1.2em; margin-bottom: 15px; text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;">Ayuda a Hello Kitty a esquivar los obstáculos y recolectar corazones 💖</p>
+            <button id="startButton">⚡ ¡JUGAR! ⚡</button>
+            <p style="margin-top: 20px; font-size: 1em; color: #ffff00; text-shadow: 0 0 10px #ffff00, 0 0 20px #ffff00;">
+                🔥 Toca la pantalla para saltar 🔥
+            </p>
+        </div>
+    </div>
+
+    <!-- Pantalla de Game Over -->
+    <div id="gameOverScreen">
+        <div class="game-over-content">
+            <h2>💀 ¡GAME OVER! 💀</h2>
+            <p>⚡ Puntuación: <span id="finalScore" style="color: #ffff00; text-shadow: 0 0 10px #ffff00;">0</span></p>
+            <p>💖 Corazones recolectados: <span id="finalHearts" style="color: #ff00ff; text-shadow: 0 0 10px #ff00ff;">0</span></p>
+            <button id="restartButton">🔥 VOLVER A JUGAR 🔥</button>
+        </div>
+    </div>
+
+    <!-- Juego -->
+    <div id="gameContainer" class="game-container">
+        <div class="clouds"></div>
+        <div id="cloudsLayer"></div>
+        <div id="dino"></div>
+        <div id="score">0</div>
+        <div id="hearts">💖 0</div>
+        <div class="jump-indicator">¡Salta!</div>
+        <div class="ground"></div>
+    </div>
+
+    <!-- Audio -->
+    <audio id="gameMusic" loop preload="auto">
+        <source src="assets/KurtCobain.mp3" type="audio/mp3">
+    </audio>
+    <audio id="jumpSound" preload="auto">
+        <source src="assets/jump.mp3" type="audio/mp3">
+    </audio>
+    <audio id="gameOverSound" preload="auto">
+        <source src="assets/gameover.mp3" type="audio/mp3">
+    </audio>
+    <audio id="heartSound" preload="auto">
+        <source src="assets/heart.mp3" type="audio/mp3">
+    </audio>
+
+    <!-- Control de música -->
+    <div id="musicControl">♪</div>
+
+    <script>
+        // Variables del juego
+        const dino = document.getElementById('dino');
+        const gameContainer = document.querySelector('.game-container');
+        const scoreElement = document.getElementById('score');
+        const heartsElement = document.getElementById('hearts');
+        const finalScoreElement = document.getElementById('finalScore');
+        const finalHeartsElement = document.getElementById('finalHearts');
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const startButton = document.getElementById('startButton');
+        const restartButton = document.getElementById('restartButton');
+        const gameMusic = document.getElementById('gameMusic');
+        const jumpSound = document.getElementById('jumpSound');
+        const gameOverSound = document.getElementById('gameOverSound');
+        const heartSound = document.getElementById('heartSound');
+        const musicControl = document.getElementById('musicControl');
+        const jumpIndicator = document.querySelector('.jump-indicator');
+        const leftImageArea = document.getElementById('leftImageArea');
+        const rightImageArea = document.getElementById('rightImageArea');
+
+        // Estados del juego
+        let isGameStarted = false;
+        let isGameOver = false;
+        let isJumping = false;
+        let score = 0;
+        let heartsCollected = 0;
+        let gameSpeed = 1;
+        let dinoPosition = 0;
+        let jumpForce = 0;
+        let gameLoopId;
+        let obstacleInterval;
+        let cloudInterval;
+        let scoreInterval;
+        let gameStartTime = 0;
+        let lastFrameTime = 0;
+        let lastObstacleTime = 0;
+        let lastCloudTime = 0;
+        let lastScoreUpdate = 0;
+        let lastHeartTime = 0;
+        const GRAVITY = 0.5;
+        const DINO_JUMP_FORCE = 15;
+        const DINO_GROUND = 100;
+        const OBSTACLE_INTERVAL = 2000; // ms entre obstáculos
+        const CLOUD_INTERVAL = 3000; // ms entre nubes
+        const HEART_INTERVAL = 5000; // ms entre corazones
+        const MIN_OBSTACLE_INTERVAL = 800; // Mínimo tiempo entre obstáculos
+        let obstacles = [];
+        let clouds = [];
+        let hearts = [];
+        
+        // Variables para el sistema de imágenes
+        let leftImageIndex = 0;
+        let rightImageIndex = 0;
+        let leftImageInterval;
+        let rightImageInterval;
+        
+        // Arrays de imágenes para rotar
+        // ¡IMPORTANTE! Para agregar tus propias fotos:
+        // 1. Coloca tus fotos en la carpeta 'assets/fotos-personales/'
+        // 2. Agrega las rutas aquí abajo
+        // 3. Las fotos deben ser formato JPG, PNG o GIF
+        // 4. Recomendado: tamaño máximo 500x500px para mejor rendimiento
+        
+        const leftImages = [
+            'assets/fotos-personales/foto1.jpg',    // ← Cambia por tu foto
+            'assets/fotos-personales/foto2.jpg',    // ← Cambia por tu foto
+            'assets/fotos-personales/foto3.jpg',    // ← Cambia por tu foto
+            'assets/fotos-personales/foto4.jpg',    // ← Cambia por tu foto
+        ];
+        
+        const rightImages = [
+            'assets/fotos-personales/foto5.jpg',    // ← Cambia por tu foto
+            'assets/fotos-personales/foto6.jpg',    // ← Cambia por tu foto
+            'assets/fotos-personales/foto7.jpg',    // ← Cambia por tu foto
+            'assets/fotos-personales/foto8.jpg',    // ← Cambia por tu foto
+        ];
+
+        // Función para cambiar imagen con efecto de desvanecimiento
+        function changeImage(imageArea, images, imageIndex) {
+            const img = imageArea.querySelector('img');
+            if (!img) return;
+            
+            // Añadir clase de desvanecimiento
+            img.classList.add('fade-out');
+            
+            setTimeout(() => {
+                // Cambiar la imagen
+                img.src = images[imageIndex];
+                img.alt = `Imagen ${imageIndex + 1}`;
+                
+                // Manejar errores de carga de imagen
+                img.onerror = function() {
+                    console.log(`Error cargando imagen: ${images[imageIndex]}`);
+                    // Si hay error, usar la primera imagen como fallback
+                    if (imageIndex !== 0) {
+                        img.src = images[0];
+                    }
+                };
+                
+                // Remover clase de desvanecimiento y añadir fade-in
+                img.classList.remove('fade-out');
+                img.classList.add('fade-in');
+                
+                setTimeout(() => {
+                    img.classList.remove('fade-in');
+                }, 1000);
+            }, 1000);
+        }
+
+        // Función para iniciar la rotación de imágenes
+        function startImageRotation() {
+            // Rotación de imagen izquierda cada 4 segundos
+            leftImageInterval = setInterval(() => {
+                leftImageIndex = (leftImageIndex + 1) % leftImages.length;
+                changeImage(leftImageArea, leftImages, leftImageIndex);
+            }, 4000);
+            
+            // Rotación de imagen derecha cada 5 segundos (diferente timing)
+            rightImageInterval = setInterval(() => {
+                rightImageIndex = (rightImageIndex + 1) % rightImages.length;
+                changeImage(rightImageArea, rightImages, rightImageIndex);
+            }, 5000);
+        }
+
+        // Función para detener la rotación de imágenes
+        function stopImageRotation() {
+            if (leftImageInterval) {
+                clearInterval(leftImageInterval);
+                leftImageInterval = null;
+            }
+            if (rightImageInterval) {
+                clearInterval(rightImageInterval);
+                rightImageInterval = null;
+            }
+        }
+
+        // Inicializar el juego
+        function init() {
+            // Reiniciar variables
+            isGameOver = false;
+            isGameStarted = false;
+            isJumping = false;
+            score = 0;
+            heartsCollected = 0;
+            gameSpeed = 1;
+            dinoPosition = 0;
+            jumpForce = 0;
+            
+            // Limpiar elementos existentes
+            document.querySelectorAll('.obstacle, .cloud, .particle').forEach(el => el.remove());
+            obstacles = [];
+            clouds = [];
+            hearts = [];
+            
+            // Mostrar pantalla de inicio
+            if (startScreen) startScreen.style.display = 'flex';
+            if (gameOverScreen) gameOverScreen.style.display = 'none';
+            
+            // Actualizar puntuación
+            updateScore();
+            updateHearts();
+            
+            // Detener música de fondo si está sonando
+            if (gameMusic) {
+                gameMusic.pause();
+                gameMusic.currentTime = 0;
+            }
+            
+            // Detener rotación de imágenes
+            stopImageRotation();
+            
+            // Reiniciar índices de imágenes
+            leftImageIndex = 0;
+            rightImageIndex = 0;
+            
+            // Restablecer imágenes iniciales
+            if (leftImageArea) {
+                const leftImg = leftImageArea.querySelector('img');
+                if (leftImg) {
+                    leftImg.src = leftImages[0];
+                    leftImg.classList.remove('fade-out', 'fade-in');
+                }
+            }
+            
+            if (rightImageArea) {
+                const rightImg = rightImageArea.querySelector('img');
+                if (rightImg) {
+                    rightImg.src = rightImages[0];
+                    rightImg.classList.remove('fade-out', 'fade-in');
+                }
+            }
+            
+            // Iniciar rotación de imágenes en la pantalla de inicio
+            startImageRotation();
+        }
+
+        // Crear un obstáculo
+        function createObstacle() {
+            if (isGameOver || !isGameStarted) return null;
+            
+            const now = Date.now();
+            if (now - lastObstacleTime < OBSTACLE_INTERVAL / gameSpeed) return;
+            
+            lastObstacleTime = now;
+            
+            // Determinar tipo de obstáculo (30% de probabilidad de fresa, 70% de árbol)
+            const isStrawberry = Math.random() > 0.7;
+            const width = isStrawberry ? 70 : 60;
+            const height = isStrawberry ? 70 : 100;
+            const bottom = isStrawberry ? 90 : 100;
+            
+            const obstacle = document.createElement('div');
+            obstacle.className = 'obstacle ' + (isStrawberry ? 'strawberry' : 'tree');
+            
+            // Establecer estilos
+            obstacle.style.width = width + 'px';
+            obstacle.style.height = height + 'px';
+            obstacle.style.bottom = bottom + 'px';
+            obstacle.style.left = gameContainer.offsetWidth + 'px';
+            
+            gameContainer.appendChild(obstacle);
+            
+            const obstacleObj = {
+                element: obstacle,
+                x: gameContainer.offsetWidth,
+                y: bottom,
+                width: width,
+                height: height,
+                isStrawberry: isStrawberry,
+                passed: false,
+                speed: 5 * gameSpeed
+            };
+            
+            obstacles.push(obstacleObj);
+            return obstacleObj;
+        }
+
+        // Crear un corazón
+        function createHeart() {
+            if (isGameOver || !isGameStarted) return null;
+            
+            const now = Date.now();
+            if (now - lastHeartTime < HEART_INTERVAL) return;
+            
+            lastHeartTime = now + (Math.random() * 3000) - 1500; // Variación aleatoria
+            
+            const heart = document.createElement('div');
+            heart.className = 'obstacle heart';
+            
+            // Establecer estilos
+            heart.style.width = '40px';
+            heart.style.height = '40px';
+            heart.style.bottom = (130 + Math.random() * 50) + 'px'; // Posición vertical aleatoria
+            heart.style.left = gameContainer.offsetWidth + 'px';
+            
+            gameContainer.appendChild(heart);
+            
+            const heartObj = {
+                element: heart,
+                x: gameContainer.offsetWidth,
+                y: parseInt(heart.style.bottom),
+                width: 40,
+                height: 40,
+                collected: false,
+                speed: 4 * gameSpeed
+            };
+            
+            hearts.push(heartObj);
+            return heartObj;
+        }
+
+        // Actualizar posición de un obstáculo
+        function updateObstaclePosition(obstacle) {
+            if (!obstacle || !obstacle.element) return;
+            
+            obstacle.x -= obstacle.speed;
+            obstacle.element.style.left = obstacle.x + 'px';
+        }
+
+        // Actualizar posición de un corazón
+        function updateHeartPosition(heart) {
+            if (!heart || !heart.element) return;
+            
+            heart.x -= heart.speed;
+            heart.element.style.left = heart.x + 'px';
+        }
+
+        // Crear una nueva nube optimizada
+        function createCloud() {
+            if (isGameOver || !isGameStarted) return null;
+            
+            const now = Date.now();
+            if (now - lastCloudTime < CLOUD_INTERVAL) return;
+            
+            lastCloudTime = now + (Math.random() * 2000) - 1000; // Variación aleatoria en el tiempo
+            
+            const cloud = document.createElement('div');
+            cloud.className = 'cloud';
+            
+            // Tamaño y posición aleatorios para variedad (optimizado)
+            const size = 30 + Math.random() * 40; // Entre 30 y 70px (más pequeñas)
+            const top = 20 + Math.random() * 120; // Entre 20 y 140px desde arriba
+            const speed = 0.2 + Math.random() * 0.4; // Velocidad más lenta
+            const opacity = 0.5 + Math.random() * 0.2; // Opacidad más consistente
+            
+            // Establecer estilos de una sola vez para mejor rendimiento
+            Object.assign(cloud.style, {
+                width: `${size}px`,
+                height: `${size * 0.5}px`,
+                top: `${top}px`,
+                left: `${gameContainer.offsetWidth}px`,
+                opacity: opacity,
+                position: 'absolute',
+                transform: 'translateZ(0)',
+                webkitTransform: 'translateZ(0)',
+                borderRadius: '50%',
+                backgroundColor: 'white',
+                filter: 'blur(5px)',
+                willChange: 'transform, opacity'
+            });
+            
+            // Usar la capa de nubes en lugar del contenedor principal
+            const cloudsLayer = document.getElementById('cloudsLayer') || gameContainer;
+            cloudsLayer.appendChild(cloud);
+            
+            const cloudObj = {
+                element: cloud,
+                x: gameContainer.offsetWidth,
+                y: top,
+                width: size,
+                height: size * 0.5,
+                speed: speed,
+                opacity: opacity
+            };
+            
+            clouds.push(cloudObj);
+            return cloudObj;
+        }
+        
+        // Actualizar posición de una nube (versión optimizada)
+        function updateCloudPosition(cloud) {
+            if (!cloud || !cloud.element) return false;
+            
+            // Mover la nube
+            cloud.x -= cloud.speed * gameSpeed;
+            
+            // Actualizar posición con requestAnimationFrame para mejor rendimiento
+            // Usamos transform para animaciones más suaves
+            cloud.element.style.transform = `translateX(${cloud.x}px) translateZ(0)`;
+            
+            // Eliminar nubes que salen de la pantalla
+            if (cloud.x < -cloud.width * 2) {
+                if (cloud.element && cloud.element.parentNode) {
+                    cloud.element.parentNode.removeChild(cloud.element);
+                }
+                return false;
+            }
+            
+            // Variación sutil en la opacidad para efecto más natural
+            if (Math.random() < 0.01) {
+                cloud.opacity = 0.5 + Math.random() * 0.3;
+                cloud.element.style.opacity = cloud.opacity;
+            }
+            
+            return true;
+        }
+        
+        // Actualizar posición de los elementos del juego
+        function updateGameElements(deltaTime) {
+            if (!isGameStarted || isGameOver) return;
+            
+            // Actualizar nubes (limitar a 3 nubes máximas para mejor rendimiento)
+            if (clouds.length < 3) {
+                if (Math.random() < 0.002) { // Reducir aún más la probabilidad de crear nubes
+                    createCloud();
+                }
+            }
+            
+            // Actualizar posición de las nubes existentes
+            for (let i = clouds.length - 1; i >= 0; i--) {
+                if (!updateCloudPosition(clouds[i])) {
+                    clouds.splice(i, 1);
+                }
+            }
+            
+            // Usar reverse para poder eliminar elementos del array de forma segura
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obstacle = obstacles[i];
+                if (!obstacle || !obstacle.element) continue;
+                
+                updateObstaclePosition(obstacle);
+                
+                // Verificar colisión solo si es necesario
+                if (obstacle.x < dino.offsetLeft + 100 && // Solo verificar colisión si está cerca
+                    obstacle.x + obstacle.width > dino.offsetLeft) {
+                    if (checkCollision(dino, obstacle)) {
+                        gameOver();
+                        return;
+                    }
+                }
+                
+                // Verificar si el jugador ha superado el obstáculo
+                if (!obstacle.passed && obstacle.x + obstacle.width < dino.offsetLeft) {
+                    obstacle.passed = true;
+                    score += 1;
+                    updateScore();
+                }
+                
+                // Eliminar obstáculos que salen de la pantalla
+                if (obstacle.x < -obstacle.width) {
+                    if (obstacle.element && obstacle.element.parentNode) {
+                        gameContainer.removeChild(obstacle.element);
+                    }
+                    obstacles.splice(i, 1);
+                }
+            }
+            
+            // Actualizar corazones
+            for (let i = hearts.length - 1; i >= 0; i--) {
+                const heart = hearts[i];
+                if (!heart || !heart.element) continue;
+                
+                updateHeartPosition(heart);
+                
+                // Verificar colisión con corazón
+                if (!heart.collected && 
+                    heart.x < dino.offsetLeft + 100 && 
+                    heart.x + heart.width > dino.offsetLeft) {
+                    if (checkCollision(dino, heart)) {
+                        collectHeart(heart, i);
+                    }
+                }
+                
+                // Eliminar corazones que salen de la pantalla
+                if (heart.x < -heart.width) {
+                    if (heart.element && heart.element.parentNode) {
+                        gameContainer.removeChild(heart.element);
+                    }
+                    hearts.splice(i, 1);
+                }
+            }
+            
+            // Crear corazones aleatoriamente (reducido para mejor rendimiento)
+            if (Math.random() < 0.001) {
+                createHeart();
+            }
+        }
+
+        // Verificar colisión entre el personaje y un elemento (método más preciso)
+        function checkCollision(dino, element) {
+            const dinoRect = dino.getBoundingClientRect();
+            const elementRect = element.element.getBoundingClientRect();
+            
+            // Ajustar las cajas de colisión para que sean más precisas
+            const dinoLeft = dinoRect.left + 15;
+            const dinoRight = dinoRect.right - 15;
+            const dinoTop = dinoRect.top + 20;
+            const dinoBottom = dinoRect.bottom - 10;
+            
+            const elementLeft = elementRect.left + 10;
+            const elementRight = elementRect.right - 10;
+            const elementTop = elementRect.top + 10;
+            const elementBottom = elementRect.bottom - 10;
+            
+            return !(
+                dinoRight < elementLeft ||
+                dinoLeft > elementRight ||
+                dinoBottom < elementTop ||
+                dinoTop > elementBottom
+            );
+        }
+        
+        // Recolectar un corazón
+        function collectHeart(heart, index) {
+            heart.collected = true;
+            heartsCollected += 1;
+            updateHearts();
+            
+            // Reproducir sonido de corazón
+            if (heartSound) {
+                heartSound.currentTime = 0;
+                heartSound.play().catch(e => console.log('No se pudo reproducir el sonido de corazón:', e));
+            }
+            
+            // Crear efecto de partículas
+            createParticles(heart);
+            
+            // Eliminar el corazón
+            if (heart.element && heart.element.parentNode) {
+                gameContainer.removeChild(heart.element);
+            }
+            hearts.splice(index, 1);
+        }
+        
+        // Crear efecto de partículas
+        function createParticles(element) {
+            const rect = element.element.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Establecer posición inicial
+                particle.style.left = centerX + 'px';
+                particle.style.top = centerY + 'px';
+                
+                // Añadir al contenedor del juego
+                gameContainer.appendChild(particle);
+                
+                // Animar partícula
+                const angle = (i / 8) * Math.PI * 2;
+                const speed = 2 + Math.random() * 3;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+                
+                animateParticle(particle, vx, vy);
+            }
+        }
+        
+        // Animar partícula
+        function animateParticle(particle, vx, vy) {
+            let x = parseFloat(particle.style.left);
+            let y = parseFloat(particle.style.top);
+            let opacity = 0.8;
+            
+            const animate = () => {
+                x += vx;
+                y += vy;
+                opacity -= 0.02;
+                
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.opacity = opacity;
+                
+                if (opacity > 0) {
+                    requestAnimationFrame(animate);
+                } else {
+                    if (particle.parentNode) {
+                        particle.parentNode.removeChild(particle);
+                    }
+                }
+            };
+            
+            animate();
+        }
+
+        // Función de fin de juego
+        function gameOver() {
+            if (isGameOver) return; // Evitar múltiples llamadas
+            
+            isGameOver = true;
+            isGameStarted = false;
+            
+            // Detener música de fondo
+            if (gameMusic) {
+                gameMusic.pause();
+            }
+            
+            // Reproducir sonido de Game Over
+            if (gameOverSound) {
+                gameOverSound.currentTime = 0;
+                gameOverSound.play().catch(e => console.log('No se pudo reproducir el sonido de Game Over:', e));
+            }
+            
+            // Cambiar a sprite de personaje llorando
+            dino.style.backgroundImage = 'url(assets/kitty-cry.gif)';
+            
+            // Mostrar pantalla de Game Over después de un breve retraso
+            setTimeout(() => {
+                if (gameOverScreen) {
+                    finalScoreElement.textContent = score;
+                    finalHeartsElement.textContent = heartsCollected;
+                    gameOverScreen.style.display = 'flex';
+                }
+            }, 300);
+        }
+
+        // Función para reiniciar el juego
+        function restartGame() {
+            console.log('Reiniciando juego...');
+            
+            // Detener animaciones y temporizadores
+            cancelAnimationFrame(gameLoopId);
+            if (obstacleInterval) clearInterval(obstacleInterval);
+            if (cloudInterval) clearInterval(cloudInterval);
+            if (scoreInterval) clearInterval(scoreInterval);
+            stopImageRotation();
+            
+            // Limpiar obstáculos y nubes existentes
+            document.querySelectorAll('.obstacle, .cloud, .particle').forEach(el => el.remove());
+            obstacles = [];
+            clouds = [];
+            hearts = [];
+            
+            // Reiniciar variables del juego
+            isGameOver = false;
+            isGameStarted = false;
+            isJumping = false;
+            score = 0;
+            heartsCollected = 0;
+            gameSpeed = 1;
+            dinoPosition = 0;
+            jumpForce = 0;
+            lastObstacleTime = 0;
+            lastCloudTime = 0;
+            lastHeartTime = 0;
+            
+            // Restablecer posición del personaje
+            dino.style.bottom = '100px';
+            dino.style.backgroundImage = 'url(assets/kitty-walk-sprites.gif)';
+            
+            // Actualizar puntuación
+            updateScore();
+            updateHearts();
+            
+            // Ocultar pantalla de Game Over
+            if (gameOverScreen) {
+                gameOverScreen.style.display = 'none';
+            }
+            
+            // Iniciar un nuevo juego
+            startGame();
+        }
+
+        // Actualizar puntuación
+        function updateScore() {
+            scoreElement.textContent = Math.floor(score);
+        }
+        
+        // Actualizar corazones recolectados
+        function updateHearts() {
+            heartsElement.textContent = `💖 ${heartsCollected}`;
+        }
+
+        // Iniciar el juego
+        function startGame() {
+            if (isGameStarted) return;
+            
+            // Reiniciar variables del juego
+            isGameStarted = true;
+            isGameOver = false;
+            score = 0;
+            heartsCollected = 0;
+            gameSpeed = 1;
+            dinoPosition = 0;
+            jumpForce = 0;
+            isJumping = false;
+            
+            // Limpiar elementos existentes
+            document.querySelectorAll('.obstacle, .cloud, .particle').forEach(el => el.remove());
+            obstacles = [];
+            clouds = [];
+            hearts = [];
+            
+            // Ocultar pantallas
+            if (startScreen) startScreen.style.display = 'none';
+            if (gameOverScreen) gameOverScreen.style.display = 'none';
+            
+            // Restaurar sprite del personaje
+            dino.style.backgroundImage = 'url(assets/kitty-walk-sprites.gif)';
+            dino.style.bottom = '100px';
+            
+            // Iniciar música de fondo si está habilitada
+            if (musicControl && musicControl.classList.contains('music-on')) {
+                gameMusic.currentTime = 0;
+                gameMusic.volume = 0.3;
+                gameMusic.play().catch(error => {
+                    console.log('No se pudo reproducir la música:', error);
+                });
+            }
+            
+            // Iniciar el bucle del juego
+            gameStartTime = performance.now();
+            lastFrameTime = 0;
+            lastObstacleTime = 0;
+            lastScoreUpdate = 0;
+            lastHeartTime = 0;
+            
+            // Crear obstáculos en intervalos
+            if (obstacleInterval) clearInterval(obstacleInterval);
+            obstacleInterval = setInterval(() => {
+                if (isGameStarted && !isGameOver) {
+                    createObstacle();
+                }
+            }, OBSTACLE_INTERVAL);
+            
+            // Iniciar contador de puntuación
+            if (scoreInterval) clearInterval(scoreInterval);
+            scoreInterval = setInterval(() => {
+                if (isGameStarted && !isGameOver) {
+                    score += 1;
+                    updateScore();
+                }
+            }, 1000);
+            
+            // Iniciar el bucle del juego
+            gameLoop();
+        }
+
+        // Bucle principal del juego
+        function gameLoop(timestamp = 0) {
+            if (!isGameStarted || isGameOver) {
+                gameLoopId = requestAnimationFrame(gameLoop);
+                return;
+            }
+            
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const deltaTime = timestamp - lastFrameTime;
+            lastFrameTime = timestamp;
+            
+            updateDino(deltaTime);
+            updateGameElements(deltaTime);
+            
+            // Aumentar la velocidad del juego con el tiempo
+            if (Date.now() - gameStartTime > 10000) { // Cada 10 segundos
+                gameSpeed = Math.min(2, 1 + Math.floor((Date.now() - gameStartTime) / 10000) * 0.2);
+            }
+            
+            gameLoopId = requestAnimationFrame(gameLoop);
+        }
+
+        // Actualizar posición del personaje
+        function updateDino(deltaTime) {
+            if (!isGameStarted || isGameOver) return;
+            
+            // Aplicar gravedad
+            if (isJumping) {
+                dinoPosition += jumpForce * (deltaTime / 16);
+                jumpForce -= GRAVITY * (deltaTime / 16);
+                
+                // Limitar la posición al suelo
+                if (dinoPosition <= 0) {
+                    dinoPosition = 0;
+                    jumpForce = 0;
+                    isJumping = false;
+                }
+            }
+            
+            // Aplicar la posición
+            dino.style.bottom = (DINO_GROUND + dinoPosition) + 'px';
+        }
+
+        // Función de salto
+        function jump() {
+            if ((isJumping && dinoPosition > 0) || !isGameStarted || isGameOver) return;
+            
+            isJumping = true;
+            dinoPosition = 1; // Pequeño empujón para asegurar que salte
+            jumpForce = DINO_JUMP_FORCE;
+            
+            // Mostrar indicador de salto
+            if (jumpIndicator) {
+                jumpIndicator.style.display = 'block';
+                setTimeout(() => {
+                    jumpIndicator.style.display = 'none';
+                }, 500);
+            }
+            
+            // Reproducir sonido de salto
+            if (jumpSound) {
+                jumpSound.currentTime = 0;
+                jumpSound.play().catch(e => console.log('No se pudo reproducir el sonido de salto:', e));
+            }
+        }
+
+        // Manejar tecla presionada
+        function handleKeyDown(e) {
+            if ((e.code === 'Space' || e.key === ' ' || e.key === 'ArrowUp') && !isJumping) {
+                e.preventDefault();
+                jump();
+            } else if (e.key === 'Enter' && !isGameStarted) {
+                e.preventDefault();
+                startGame();
+            }
+        }
+
+        // Manejar clic/touch
+        function handleTouch(e) {
+            e.preventDefault();
+            if (!isGameStarted && !isGameOver) {
+                startGame();
+            } else if (!isJumping && isGameStarted && !isGameOver) {
+                jump();
+            }
+            return false;
+        }
+
+        // Alternar música
+        function toggleMusic() {
+            if (gameMusic.paused) {
+                gameMusic.play().catch(e => console.log('No se pudo reproducir la música:', e));
+                musicControl.classList.add('music-on');
+                musicControl.textContent = '♪';
+            } else {
+                gameMusic.pause();
+                musicControl.classList.remove('music-on');
+                musicControl.textContent = '♫';
+            }
+        }
+
+        // Función para pantalla completa
+        function requestFullScreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch(err => {
+                    console.log(`Error al intentar pantalla completa: ${err.message}`);
+                });
+            } else if (elem.webkitRequestFullscreen) { /* Safari */
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) { /* IE11 */
+                elem.msRequestFullscreen();
+            }
+        }
+
+        // Función para manejar orientación horizontal
+        function handleOrientation() {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            
+            if (isMobile && window.innerHeight > window.innerWidth) {
+                // Dispositivo en modo vertical, mostrar mensaje
+                const orientationMessage = document.createElement('div');
+                orientationMessage.id = 'orientationMessage';
+                orientationMessage.innerHTML = `
+                    <div style="
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        background: rgba(0, 0, 0, 0.9);
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        align-items: center;
+                        z-index: 10000;
+                        color: white;
+                        font-family: 'Comic Neue', cursive;
+                        text-align: center;
+                        padding: 20px;
+                    ">
+                        <h2 style="color: #ff00ff; margin-bottom: 20px;">📱 ¡Rota tu dispositivo! 📱</h2>
+                        <p style="font-size: 1.2em; margin-bottom: 20px;">Para una mejor experiencia de juego, rota tu dispositivo a modo horizontal</p>
+                        <div style="font-size: 3em; animation: rotate 2s ease-in-out infinite;">🔄</div>
+                    </div>
+                `;
+                
+                // Agregar animación CSS
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes rotate {
+                        0% { transform: rotate(0deg); }
+                        50% { transform: rotate(90deg); }
+                        100% { transform: rotate(0deg); }
+                    }
+                `;
+                document.head.appendChild(style);
+                document.body.appendChild(orientationMessage);
+                
+                // Remover mensaje cuando se rote a horizontal
+                const checkOrientation = () => {
+                    if (window.innerWidth > window.innerHeight) {
+                        const message = document.getElementById('orientationMessage');
+                        if (message) {
+                            message.remove();
+                        }
+                        window.removeEventListener('resize', checkOrientation);
+                        window.removeEventListener('orientationchange', checkOrientation);
+                    }
+                };
+                
+                window.addEventListener('resize', checkOrientation);
+                window.addEventListener('orientationchange', checkOrientation);
+            }
+        }
+
+        // Configurar eventos cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', () => {
+            // Ajustes para móviles
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            
+            // Manejar orientación
+            handleOrientation();
+            
+            // Configurar botones
+            if (startButton) {
+                startButton.addEventListener('click', startGame);
+            }
+            
+            if (restartButton) {
+                restartButton.addEventListener('click', restartGame);
+            }
+            
+            // Control de música
+            if (musicControl) {
+                musicControl.addEventListener('click', toggleMusic);
+                musicControl.classList.add('music-on');
+            }
+            
+            // Controles de teclado
+            document.addEventListener('keydown', handleKeyDown);
+            
+            // Controles táctiles
+            document.addEventListener('touchstart', handleTouch, { passive: false });
+            document.addEventListener('mousedown', handleTouch);
+            
+            // Asegurar que la música se pueda reproducir con interacción del usuario
+            function enableAudio() {
+                if (gameMusic && gameMusic.paused) {
+                    gameMusic.volume = 0.3;
+                    gameMusic.play().catch(e => console.log('No se pudo reproducir la música:', e));
+                }
+                document.removeEventListener('click', enableAudio);
+                document.removeEventListener('touchstart', enableAudio);
+            }
+            
+            document.addEventListener('click', enableAudio);
+            document.addEventListener('touchstart', enableAudio);
+            
+            // Intentar pantalla completa en móviles
+            if (isMobile) {
+                // Intentar pantalla completa al tocar la pantalla
+                document.addEventListener('touchend', function firstTouch() {
+                    requestFullScreen();
+                    document.removeEventListener('touchend', firstTouch);
+                }, { once: true });
+            }
+            
+            // Inicializar el juego
+            init();
+        });
+    </script>
+</body>
+</html>
